@@ -1099,6 +1099,9 @@ pgsp_ExecutorEnd(QueryDesc *queryDesc)
 			queryid_t	  queryid;
 			ExplainState *es;
 			StringInfo	  es_str;
+			MemoryContext oldcxt;
+
+			oldcxt = MemoryContextSwitchTo(queryDesc->estate->es_query_cxt);
 
 			es = NewExplainState();
 			es_str = es->str;
@@ -1144,7 +1147,7 @@ pgsp_ExecutorEnd(QueryDesc *queryDesc)
 						queryDesc->totaltime->total * 1000.0,	/* convert to msec */
 						queryDesc->estate->es_processed,
 						&queryDesc->totaltime->bufusage);
-			pfree(es_str->data);
+			MemoryContextSwitchTo(oldcxt);
 		}
 	}
 
